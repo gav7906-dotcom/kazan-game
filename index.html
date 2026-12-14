@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>КОД ГОРОДА: КАЗАНЬ — КГАСУ</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --glass: rgba(16, 24, 40, 0.78);
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --dev: #38bdf8;
+      --mem: #f59e0b;
+      --uni: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 15%, rgba(56, 189, 248, 0.1), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(16, 185, 129, 0.09), transparent 36%),
+        radial-gradient(circle at 50% 92%, rgba(245, 158, 11, 0.08), transparent 42%),
+        linear-gradient(rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+      line-height: 1.45;
+    }
+    .container { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+    }
+    .title-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 12px; }
+    .brand h1 {
+      font-size: clamp(1.35rem, 2.3vw, 1.85rem);
+      letter-spacing: 0.06em;
+      font-weight: 800;
+      background: linear-gradient(90deg, #f8fafc, #38bdf8, #10b981);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand p { font-size: 0.84rem; color: var(--muted); letter-spacing: 0.03em; margin-top: 2px; }
+    .pill { padding: 5px 13px; border-radius: 99px; background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.35); color: #7dd3fc; font-size: 0.82rem; font-weight: 600; }
+
+    .hud { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .metric { background: rgba(9,13,22,0.62); border: 1px solid rgba(148,163,184,0.14); border-radius: 12px; padding: 9px 13px; }
+    .metric-top { display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 600; margin-bottom: 6px; }
+    .track { height: 7px; background: rgba(148,163,184,0.15); border-radius: 99px; overflow: hidden; }
+    .fill { height: 100%; width: 50%; border-radius: 99px; transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+    .c-dev { color: var(--dev); } .b-dev { background: var(--dev); box-shadow: 0 0 10px rgba(56,189,248,0.4); }
+    .c-mem { color: var(--mem); } .b-mem { background: var(--mem); box-shadow: 0 0 10px rgba(245,158,11,0.4); }
+    .c-uni { color: var(--uni); } .b-uni { background: var(--uni); box-shadow: 0 0 10px rgba(16,185,129,0.4); }
+    .hero-menu {
+      position: relative;
+      min-height: 450px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      display: flex;
+      align-items: flex-end;
+      padding: 28px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.6);
+    }
+    .hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+    .hero-vignette { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(9, 13, 22, 0.94) 0%, rgba(9, 13, 22, 0.78) 52%, rgba(9, 13, 22, 0.2) 100%); z-index: 2; }
+    .hero-content { position: relative; z-index: 3; max-width: 520px; display: flex; flex-direction: column; gap: 10px; }
+    .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
+    .input { width: 100%; padding: 10px 13px; border-radius: 10px; border: 1px solid rgba(148, 163, 184, 0.3); background: rgba(9, 13, 22, 0.85); color: #fff; font-size: 0.88rem; outline: none; }
+    .input:focus { border-color: var(--dev); }
+
+    .grid { display: grid; grid-template-columns: 1.35fr 0.85fr; gap: 14px; }
+    .badge { display: inline-block; width: fit-content; padding: 3px 10px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; background: rgba(245,158,11,0.16); color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); }
+    .title { font-size: 1.35rem; font-weight: 800; color: #fff; }
+    .desc { font-size: 0.88rem; color: #cbd5e1; }
+
+    .scene { position: relative; width: 100%; height: 205px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(56,189,248,0.28); background: #080d18; margin: 10px 0; }
+    .scene img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .curtain {
+      position: absolute; inset: 0; z-index: 2;
+      background: repeating-linear-gradient(45deg, #0b1324 0 12px, #0f1b33 12px 24px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: transform 0.65s ease, opacity 0.65s ease;
+    }
+    .curtain.open { opacity: 0; transform: translateY(-100%); pointer-events: none; }
+    .curtain span { border: 1px dashed var(--dev); color: #7dd3fc; padding: 4px 12px; border-radius: 99px; font-size: 0.74rem; margin-top: 6px; }
+    #fxCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; }
+    .tag-real, .tag-alt { position: absolute; top: 8px; left: 8px; z-index: 3; font-size: 0.68rem; font-weight: 800; padding: 3px 8px; border-radius: 5px; }
+    .tag-real { background: var(--uni); color: #042f2e; }
+    .tag-alt { background: var(--mem); color: #1c1917; }
+
+    .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .btn-choice { text-align: left; background: rgba(30,41,59,0.75); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; color: var(--text); cursor: pointer; transition: 0.2s; }
+    .btn-choice:hover:not(:disabled) { border-color: var(--dev); transform: translateY(-1px); }
+    .btn-choice:disabled { opacity: 0.45; cursor: default; }
+    .btn-choice.active { border-color: var(--uni); background: rgba(16,185,129,0.16); opacity: 1; }
+    .btn-choice b { font-size: 0.84rem; display: block; margin-bottom: 2px; }
+    .btn-choice small { font-size: 0.73rem; color: var(--muted); display: block; }
+
+    .fact { background: rgba(9,13,22,0.75); border-left: 3px solid var(--uni); border-radius: 8px; padding: 9px 12px; font-size: 0.82rem; margin-top: 8px; display: none; }
+    .fact.show { display: block; }
+    .btn-main { width: fit-content; background: linear-gradient(135deg, #0284c7, #10b981); color: #fff; border: none; border-radius: 10px; padding: 10px 20px; font-size: 0.88rem; font-weight: 700; cursor: pointer; box-shadow: 0 6px 18px rgba(16,185,129,0.28); }
+    .btn-sec { background: rgba(30,41,59,0.85); color: #e2e8f0; border: 1px solid var(--border); border-radius: 8px; padding: 5px 11px; font-size: 0.78rem; cursor: pointer; }
+
+    .radar-box { display: flex; flex-direction: column; align-items: center; justify-content: space-between; }
+    #radarCanvas { width: 100%; max-width: 280px; aspect-ratio: 1/1; }
+    .finale-img { width: 100%; height: 175px; object-fit: cover; border-radius: 12px; border: 1px solid var(--border); margin: 8px 0; }
+    .dossier-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .dossier-box { background: rgba(9, 13, 22, 0.72); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; font-size: 0.8rem; }
+    .dossier-box strong { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 3px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-top: 10px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-size: 0.74rem; text-transform: uppercase; }
+    @media (max-width: 820px) { .grid, .hud, .choices, .input-row, .dossier-grid { grid-template-columns: 1fr; } .hero-menu { min-height: 380px; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="glass">
+      <div class="title-row">
+        <div class="brand">
+          <h1>КОД ГОРОДА: КАЗАНЬ</h1>
+          <p>КГАСУ • Основы российской государственности</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="btn-sec" id="toMenuBtn" style="display:none;">В меню</button>
+          <span class="pill" id="stepBadge">Главное меню</span>
+        </div>
+      </div>
+      <div class="hud">
+        <div class="metric">
+          <div class="metric-top"><span class="c-dev">Развитие и комфорт</span><span id="vDev">50%</span></div>
+          <div class="track"><div class="fill b-dev" id="bDev"></div></div>
+        </div>
+        <div class="metric">
+          <div class="metric-top"><span class="c-mem">Память и наследие</span><span id="vMem">50%</span></div>
+          <div class="track"><div class="fill b-mem" id="bMem"></div></div>
+        </div>
+        <div class="metric">
+          <div class="metric-top"><span class="c-uni">Единство и ценности</span><span id="vUni">50%</span></div>
+          <div class="track"><div class="fill b-uni" id="bUni"></div></div>
+        </div>
+      </div>
+    </header>
+
+    <section class="hero-menu" id="menuView">
+      <img class="hero-bg" src="cover.png" onerror="this.onerror=null;this.src='cover.jpg';" alt="Казань" />
+      <div class="hero-vignette"></div>
+      <div class="hero-content">
+        <span class="badge">Симулятор архитектора</span>
+        <h2 class="title">Градостроительный код Казани</h2>
+        <p class="desc">Примите 7 решений по развитию ключевых объектов столицы. Каждый выбор поднимет проектную ширму, запустит стройку и изменит баланс показателей.</p>
+        <div class="input-row">
+          <input type="text" class="input" id="userName" placeholder="Ваше имя (например: Алина)" />
+          <input type="text" class="input" id="userGroup" placeholder="Группа (например: 4ПГ01)" />
+        </div>
+        <button class="btn-main" id="startBtn">Начать проектирование →</button>
+      </div>
+    </section>
+
+    <main class="grid" id="gameView" style="display:none;">
+      <section class="glass" id="stageBox"></section>
+      <aside class="glass radar-box">
+        <div style="width:100%;display:flex;justify-content:space-between;font-size:0.75rem;color:var(--muted);">
+          <strong style="color:#fff;">МАТРИЦА БАЛАНСА</strong><span>Canvas</span>
+        </div>
+        <canvas id="radarCanvas" width="300" height="300"></canvas>
+        <div style="font-size:0.78rem;color:var(--muted);">Индекс устойчивости: <strong id="avgVal" style="color:#fff;">50.0%</strong></div>
+      </aside>
+    </main>
+
+    <section class="glass">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <h2 style="font-size:1rem;font-weight:700;">Журнал сессий (статистика для Python)</h2>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-sec" id="exportJsonBtn">Скачать JSON (Python)</button>
+          <button class="btn-sec" id="exportCsvBtn">Скачать CSV (Pandas)</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;" id="historyTable"></div>
+    </section>
+  </div>
+  <script>
+    const STAGES = new Array(
+      {
+        id: 1,
+        badge: "Кейс 01 • Исторический центр",
+        title: "Старо-Татарская слобода",
+        desc: "Усадьбы XVIII–XIX веков на берегу Кабана требуют обновления. Какой проект утвердить?",
+        img: "1.png",
+        imgAlt: "1.jpg",
+        realFact: "Реальный проект Казани: с 2012 года улица Каюма Насыри стала пешеходной, отреставрировано более 40 купеческих усадеб с резными наличниками, где открылись музеи и ремесленные мастерские.",
+        options: new Array(
+          { label: "Средовая регенерация", hint: "Реставрация усадеб + пешеходная улица", isReal: true, altKind: "none", dev: 8, mem: 14, uni: 10, log: "Слобода сохранила исторический масштаб и стала живым культурным центром." },
+          { label: "Высотный новодел", hint: "Снос ради офисов с псевдо-декором", isReal: false, altKind: "towers", dev: 16, mem: -16, uni: -10, log: "Офисов стало больше, но подлинная архитектурная ткань слободы утрачена." },
+          { label: "Закрытый музей", hint: "Консервация без современных сервисов", isReal: false, altKind: "museum", dev: -8, mem: 15, uni: 2, log: "Памятники сохранены, но вечером квартал пустеет без городской жизни." }
+        )
+      },
+      {
+        id: 2,
+        badge: "Кейс 02 • Водно-зелёный каркас",
+        title: "Система озёр Кабан и Казанка",
+        desc: "Главные водные артерии проходят через весь город. Как благоустроить набережные?",
+        img: "2.png",
+        imgAlt: "2.jpg",
+        realFact: "Реальный проект Казани: набережная озера Кабан (бюро Turenscape и МАП Architects) стала эталоном экологического урбанизма — здесь работают каскады растений-фитоочистителей, открытые пирсы и велодорожки.",
+        options: new Array(
+          { label: "Непрерывный эко-коридор", hint: "Фитоочистка воды, пирсы и велодорожки", isReal: true, altKind: "none", dev: 12, mem: 8, uni: 12, log: "Берега Кабана и Казанки объединили горожан и очистили водную экосистему." },
+          { label: "Элитные закрытые дворы", hint: "Приватизация береговой линии", isReal: false, altKind: "private_shore", dev: 10, mem: -8, uni: -18, log: "Частные заборы у воды вызвали протест и разорвали пешеходный маршрут." },
+          { label: "Магистраль вдоль воды", hint: "Скоростная трасса по кромке берега", isReal: false, altKind: "highway", dev: 14, mem: -12, uni: -12, log: "Транзит ускорился, но жители оказались отрезаны от воды шумной дорогой." }
+        )
+      },
+      {
+        id: 3,
+        badge: "Кейс 03 • Типология жилья",
+        title: "Соразмерные кварталы vs 25 этажей",
+        desc: "Осваиваются новые жилые территории Казани. Какой стандарт застройки утвердить?",
+        img: "3.png",
+        imgAlt: "3.jpg",
+        realFact: "Реальный проект Казани: Институт развития города и КГАСУ продвигают принцип соразмерной квартальной застройки (6–9 этажей, дворы без машин, активные первые этажи).",
+        options: new Array(
+          { label: "Кварталы 6–9 этажей", hint: "Дворы без машин и шаговые школы", isReal: true, altKind: "none", dev: 10, mem: 8, uni: 14, log: "Человеческий масштаб укрепил соседские связи и разгрузил дороги." },
+          { label: "Башни 25+ этажей", hint: "Сверхплотная застройка без соцобъектов", isReal: false, altKind: "towers", dev: 15, mem: -10, uni: -15, log: "Дефицит школ и парковок превратил новый район в каменные джунгли." },
+          { label: "Точечная застройка", hint: "Высотки внутри старых дворов центра", isReal: false, altKind: "infill", dev: 5, mem: -16, uni: -8, log: "Исторические панорамы искажены, а старые сети работают на пределе." }
+        )
+      },
+      {
+        id: 4,
+        badge: "Кейс 04 • Наука и архитектура",
+        title: "Образовательная среда и кампус",
+        desc: "Казань — один из главных студенческих центров страны. Как развивать научные пространства?",
+        img: "4.png",
+        imgAlt: "4.jpg",
+        realFact: "Реальный проект Казани: КГАСУ создал сеть научно-образовательных центров мирового уровня («BFFT.space», «Урбан», «Системы», «Наследие»), где студенты проектируют реальные объекты для республики.",
+        options: new Array(
+          { label: "Открытый городской кампус", hint: "Научные центры и связь с городом", isReal: true, altKind: "none", dev: 14, mem: 6, uni: 12, log: "Университеты стали открытыми драйверами развития городской среды и науки." },
+          { label: "Закрытый городок за городом", hint: "Автономный кампус за объездной", isReal: false, altKind: "isolated", dev: 8, mem: -6, uni: -8, log: "Студенческая среда оказалась оторвана от культурной жизни столицы." },
+          { label: "Экономия на лабораториях", hint: "Отказ от научных полигонов", isReal: false, altKind: "museum", dev: -12, mem: 4, uni: -6, log: "Без современных мастерских начался отток молодых инженеров и архитекторов." }
+        )
+      },
+      {
+        id: 5,
+        badge: "Кейс 05 • Духовный код и согласие",
+        title: "Возрождение святынь Казани",
+        desc: "Силуэт Казани веками строится на диалоге православия и ислама. Как интегрировать знаковые доминанты?",
+        img: "5.png",
+        imgAlt: "5.jpg",
+        realFact: "Реальный проект Казани: воссоздание собора Казанской иконы Божией Матери в Богородицком монастыре (2021) и сохранение видового диалога с мечетью Кул-Шариф стали символом межконфессионального согласия.",
+        options: new Array(
+          { label: "Панорамный ансамбль", hint: "Открытые площади и диалог традиций", isReal: true, altKind: "none", dev: 6, mem: 16, uni: 16, log: "Исторический силуэт восстановлен, укрепив гражданское единство и преемственность." },
+          { label: "Вынос на промзону", hint: "Разрыв с исторической осью центра", isReal: false, altKind: "isolated", dev: 4, mem: -8, uni: -8, log: "Новые объекты потеряли градостроительную связь с сердцем Казани." },
+          { label: "Приоритет торговых молов", hint: "Коммерция вместо духовных центров", isReal: false, altKind: "mall", dev: 12, mem: -16, uni: -16, log: "Город теряет духовную опору и превращается в безликий торговый центр." }
+        )
+      },
+      {
+        id: 6,
+        badge: "Кейс 06 • Мобильность и каркас",
+        title: "Метро и транспортный каркас",
+        desc: "Рост числа машин угрожает центру пробками. На что направить основной транспортный бюджет?",
+        img: "6.png",
+        imgAlt: "6.jpg",
+        realFact: "Реальный проект Казани: строительство второй линии Казанского метрополитена, выделенных автобусных полос и перехватывающих узлов связывает удалённые районы с центром без сноса кварталов.",
+        options: new Array(
+          { label: "Вторая линия метро и BRT", hint: "Приоритет общественного транспорта", isReal: true, altKind: "none", dev: 15, mem: 6, uni: 10, log: "Связанность районов выросла, а исторический центр освободился от заторов." },
+          { label: "Снос скверов под дороги", hint: "Расширение улиц для личных авто", isReal: false, altKind: "car_roads", dev: 4, mem: -14, uni: -12, log: "Через два года пробки вернулись, а улицы стали враждебны для пешеходов." },
+          { label: "Резкий запрет авто", hint: "Перекрытие центра без новых маршрутов", isReal: false, altKind: "highway", dev: -10, mem: 6, uni: -12, log: "Транспортный коллапс вызвал недовольство жителей и спад малого бизнеса." }
+        )
+      },
+      {
+        id: 7,
+        badge: "Кейс 07 • Образ будущего",
+        title: "Фиджитал-среда и IT-кластер",
+        desc: "Казань закрепляет статус цифровой столицы России. Каким будет курс на 2026–2035 годы?",
+        img: "7.png",
+        imgAlt: "7.jpg",
+        realFact: "Реальный проект Казани: проведение первых в истории «Игр Будущего», запуск IT-парка им. Башира Рамеева и развитие Иннополиса превратили Казань в центр фиджитал-технологий.",
+        options: new Array(
+          { label: "Фиджитал-среда для людей", hint: "IT-парки, Иннополис и открытые арены", isReal: true, altKind: "none", dev: 16, mem: 8, uni: 10, log: "Высокие технологии органично вплелись в гуманистическую среду Казани." },
+          { label: "Холодная технократия", hint: "Закрытые дата-центры вместо парков", isReal: false, altKind: "cold_tech", dev: 18, mem: -12, uni: -10, log: "Цифровые индексы выросли, но живая социальная среда в городе ослабла." },
+          { label: "Отказ от IT-проектов", hint: "Консервативный курс без инноваций", isReal: false, altKind: "museum", dev: -12, mem: 10, uni: 2, log: "Казань начала уступать лидерство в технологическом суверенитете." }
+        )
+      }
+    );
+    let state = { name: "", group: "", step: 0, dev: 50, mem: 50, uni: 50, answered: false, picked: null, choices: new Array() };
+    let vis = { dev: 50, mem: 50, uni: 50 };
+
+    function el(tag, cls, text) {
+      const node = document.createElement(tag);
+      if (cls) node.className = cls;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function buildAltScene(kind) {
+      const wrap = el("div");
+      wrap.style.cssText = "width:100%;height:100%;display:flex;align-items:flex-end;justify-content:center;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 25%, #162238, #080d18);";
+
+      if (kind === "towers" || kind === "cold_tech") {
+        wrap.style.gap = "12px";
+        wrap.style.padding = "0 24px";
+        new Array(125, 165, 145, 175, 130).forEach(function (h, idx) {
+          const bld = el("div");
+          const borderCol = kind === "cold_tech" ? "#38bdf8" : (idx % 2 === 0 ? "#38bdf8" : "#f43f5e");
+          bld.style.cssText = "width:54px;height:" + h + "px;background:repeating-linear-gradient(0deg,#0f172a 0 10px,#1e293b 10px 14px);border:2px solid " + borderCol + ";border-bottom:none;border-radius:3px 3px 0 0;";
+          wrap.appendChild(bld);
+        });
+        return wrap;
+      }
+
+      if (kind === "highway" || kind === "car_roads") {
+        const road = el("div");
+        road.style.cssText = "position:absolute;bottom:28px;left:0;right:0;height:44px;background:#1e293b;border-top:3px solid #f43f5e;border-bottom:3px solid #f43f5e;display:flex;align-items:center;justify-content:space-around;";
+        new Array("#f43f5e", "#f59e0b", "#38bdf8", "#f43f5e").forEach(function (c) {
+          const car = el("div");
+          car.style.cssText = "width:42px;height:14px;background:" + c + ";border-radius:4px;";
+          road.appendChild(car);
+        });
+        wrap.appendChild(road);
+        const tag = el("div", "", kind === "car_roads" ? "ПРОБКИ • СКВЕРЫ СНЕСЕНЫ" : "ТРАНЗИТНАЯ ТРАССА У ВОДЫ");
+        tag.style.cssText = "margin-bottom:95px;background:rgba(244,63,94,0.2);border:1px solid #f43f5e;color:#fda4af;font-size:0.72rem;font-weight:800;padding:5px 12px;border-radius:6px;";
+        wrap.appendChild(tag);
+        return wrap;
+      }
+
+      if (kind === "private_shore" || kind === "isolated") {
+        const box = el("div");
+        box.style.cssText = "margin-bottom:46px;padding:12px 18px;background:#1e293b;border:2px solid #f59e0b;border-radius:8px;color:#fcd34d;font-size:0.75rem;font-weight:800;";
+        box.textContent = kind === "private_shore" ? "ЧАСТНАЯ ТЕРРИТОРИЯ • ПРОХОД К ВОДЕ ЗАКРЫТ" : "ИЗОЛИРОВАННЫЙ КЛАСТЕР ЗА ГОРОДОМ";
+        wrap.appendChild(box);
+        const fence = el("div");
+        fence.style.cssText = "position:absolute;bottom:0;left:0;right:0;height:36px;background:repeating-linear-gradient(90deg,#0f172a 0 14px,#f59e0b 14px 17px);border-top:2px solid #f59e0b;";
+        wrap.appendChild(fence);
+        return wrap;
+      }
+
+      if (kind === "infill" || kind === "mall") {
+        const oldH = el("div");
+        oldH.style.cssText = "width:90px;height:65px;background:#78350f;border:2px solid #f59e0b;border-bottom:none;margin-right:8px;";
+        const mega = el("div");
+        mega.style.cssText = "width:180px;height:160px;background:#0f172a;border:2px solid #f43f5e;border-bottom:none;display:flex;align-items:center;justify-content:center;color:#fda4af;font-size:0.72rem;font-weight:800;text-align:center;padding:8px;";
+        mega.textContent = kind === "mall" ? "ТОРГОВЫЙ МОЛЛ" : "ТОЧЕЧНАЯ ВЫСОТКА";
+        wrap.appendChild(oldH);
+        wrap.appendChild(mega);
+        return wrap;
+      }
+
+      const house = el("div");
+      house.style.cssText = "width:210px;height:110px;background:#1e293b;border:2px solid #f59e0b;border-bottom:none;border-radius:6px 6px 0 0;display:flex;align-items:center;justify-content:center;position:relative;margin-bottom:28px;";
+      const roof = el("div");
+      roof.style.cssText = "position:absolute;top:-24px;width:230px;height:24px;background:#78350f;border:2px solid #f59e0b;clip-path:polygon(50% 0%, 0% 100%, 100% 100%);";
+      house.appendChild(roof);
+      const lockBadge = el("div", "", "ЗАКРЫТО • ВХОД ЗАПРЕЩЁН");
+      lockBadge.style.cssText = "background:rgba(244,63,94,0.2);border:1px solid #f43f5e;color:#fda4af;font-size:0.68rem;font-weight:800;padding:4px 10px;border-radius:6px;";
+      house.appendChild(lockBadge);
+      wrap.appendChild(house);
+      const fence = el("div");
+      fence.style.cssText = "position:absolute;bottom:0;left:0;right:0;height:40px;background:repeating-linear-gradient(90deg,#0f172a 0 14px,#f59e0b 14px 17px);border-top:2px solid #f59e0b;";
+      wrap.appendChild(fence);
+      return wrap;
+    }
+
+    function updateHUD() {
+      document.getElementById("vDev").textContent = state.dev + "%";
+      document.getElementById("vMem").textContent = state.mem + "%";
+      document.getElementById("vUni").textContent = state.uni + "%";
+      document.getElementById("bDev").style.width = state.dev + "%";
+      document.getElementById("bMem").style.width = state.mem + "%";
+      document.getElementById("bUni").style.width = state.uni + "%";
+      document.getElementById("avgVal").textContent = ((state.dev + state.mem + state.uni) / 3).toFixed(1) + "%";
+    }
+
+    function playFX(canvas) {
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      canvas.width = canvas.offsetWidth || 500;
+      canvas.height = canvas.offsetHeight || 205;
+      const parts = new Array();
+
+      for (let i = 0; i < 38; i++) {
+        parts.push({ t: "smoke", x: Math.random() * canvas.width, y: canvas.height * 0.72, vx: (Math.random() - 0.5) * 2, vy: -1 - Math.random() * 1.5, r: 16 + Math.random() * 20, a: 0.72 });
+      }
+      for (let i = 0; i < 48; i++) {
+        parts.push({ t: "spark", x: canvas.width * 0.5 + (Math.random() - 0.5) * 200, y: canvas.height * 0.65, vx: (Math.random() - 0.5) * 6, vy: -2 - Math.random() * 4, r: 2.5, a: 1, c: Math.random() > 0.5 ? "#f59e0b" : "#38bdf8" });
+      }
+
+      function loop() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        parts.forEach(function (p) {
+          if (p.a <= 0.02) return;
+          alive = true;
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.t === "smoke") {
+            p.r += 0.3;
+            p.a *= 0.96;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(148,163,184," + p.a.toFixed(2) + ")";
+            ctx.fill();
+          } else {
+            p.vy += 0.15;
+            p.a *= 0.95;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = p.c;
+            ctx.globalAlpha = p.a;
+            ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+        });
+        if (alive) requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    }
+
+    function evaluateFinale() {
+      const dev = state.dev;
+      const mem = state.mem;
+      const uni = state.uni;
+      const avgNum = (dev + mem + uni) / 3;
+      const avg = avgNum.toFixed(1);
+
+      if (dev <= 20 || mem <= 20 || uni <= 20 || avgNum < 42) {
+        return {
+          isFail: true,
+          title: "Градостроительный коллапс (Проигрыш)",
+          avg: avg,
+          color: "#f43f5e",
+          img: "end_fail.png",
+          imgAlt: "end_fail.jpg",
+          plus: "Кратковременная экономия или выгода отдельных застройщиков.",
+          minus: "Разрушение городской среды, транспортный паралич и утрата исторического кода.",
+          politics: "Резкий рост недоверия к власти, уличные протесты градозащитников и отток молодёжи из региона.",
+          worldCase: "Прюитт-Айгоу в Сент-Луисе (США, 1954–1972) и нереализованный «План Вуазен» Ле Корбюзье для Парижа: попытка заменить живую историческую среду бетонными блоками привела к социальному кризису и краху реформы."
+        };
+      }
+
+      if (dev >= 70 && mem >= 70 && uni >= 70) {
+        return {
+          isFail: false,
+          title: "Город гармонии эпох",
+          avg: avg,
+          color: "#10b981",
+          img: "end_harmony.png",
+          imgAlt: "end_harmony.jpg",
+          plus: "Сбалансированный рост технологий, регенерация наследия и высокая сплочённость жителей.",
+          minus: "Высокая стоимость качественных средовых решений и необходимость постоянного диалога с горожанами.",
+          politics: "Высокая легитимность власти, укрепление гражданской идентичности и рост престижа региона.",
+          worldCase: "Барселона (регенерация к Олимпиаде-1992 и «суперкварталы») и современная Казань: возвращение города к воде и сохранение человеческого масштаба резко повысили доверие граждан."
+        };
+      }
+
+      if (dev >= 72 && dev > mem && dev > uni) {
+        return {
+          isFail: false,
+          title: "Ультрасовременный IT-мегаполис",
+          avg: avg,
+          color: "#38bdf8",
+          img: "end_it.png",
+          imgAlt: "end_it.jpg",
+          plus: "Цифровой рывок, приток IT-кадров, скоростной транспорт и инвестиции.",
+          minus: "Ослабление культурной самобытности и дефицит тёплых общественных пространств.",
+          politics: "Технократическая модель управления: высокая эффективность сервисов при росте запроса жителей на защиту локальной идентичности.",
+          worldCase: "Бразилиа (1960-е) и Сонгдо (Южная Корея): сверхамбициозные города будущего дали технологический прорыв, но столкнулись с проблемой «холодной среды» и отчуждения жителей."
+        };
+      }
+
+      if ((mem >= 68 && uni >= 68) || ((mem + uni) / 2 >= 68 && dev < 70)) {
+        return {
+          isFail: false,
+          title: "Культурная и духовная столица",
+          avg: avg,
+          color: "#f59e0b",
+          img: "end_culture.png",
+          imgAlt: "end_culture.jpg",
+          plus: "Глубокая историческая память, межконфессиональный мир и общественное согласие.",
+minus: "Отставание в модернизации транспорта, цифровой среды и современных рабочих мест.",
+politics: "Стабильная опора на традиционные ценности при риске постепенного оттока амбициозной молодёжи.",
+worldCase: "Венеция и исторический центр Киото: безупречная охрана памятников обеспечила мировой статус, но создала дефицит современной инфраструктуры для постоянных жителей."
+};
+}
+return {
+isFail: false,
+title: "Город на перепутье",
+avg: avg,
+color: "#a78bfa",
+img: "end_crossroads.png",
+imgAlt: "end_crossroads.jpg",
+plus: "Сохранение базовой управляемости и локальные успехи в отдельных районах.",
+minus: "Контраст между благоустроенным центром и перегруженной периферией.",
+politics: "Поляризация общественных ожиданий: часть граждан требует ускоренной модернизации, другая настаивает на защите среды.",
+worldCase: "Детройт середины XX века: ставка на узкоотраслевой рост без комплексного развития общественного транспорта и жилой среды сделала город уязвимым перед кризисами."
+};
+}
+    const STORAGE_KEY = "kazan_city_code_sessions_v3";
+
+    function getHistory() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || new Array();
+      } catch (e) {
+        return new Array();
+      }
+    }
+
+    function saveSession(finale) {
+      const list = getHistory();
+      const now = new Date();
+      const readableDate = now.toLocaleString("ru-RU", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+
+      list.push({
+        attempt: list.length + 1,
+        timestamp_iso: now.toISOString(),
+        date_ru: readableDate,
+        name: state.name || "Гость",
+        group: state.group || "Без группы",
+        scenario: finale.title,
+        is_fail: finale.isFail,
+        dev: state.dev,
+        mem: state.mem,
+        uni: state.uni,
+        avg: Number(finale.avg),
+        choices: state.choices
+      });
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const wrap = document.getElementById("historyTable");
+      wrap.innerHTML = "";
+      const list = getHistory();
+
+      if (!list.length) {
+        const empty = el("p", "", "Журнал пока пуст. Завершите 7 этапов, чтобы зафиксировать результаты для анализа в Python.");
+        empty.style.cssText = "color:var(--muted);font-size:0.84rem;margin-top:8px;";
+        wrap.appendChild(empty);
+        return;
+      }
+
+      const table = el("table");
+      const thead = el("thead");
+      const trHead = el("tr");
+      new Array("№", "Дата", "Имя", "Группа", "Сценарий", "Развитие", "Память", "Единство", "Индекс").forEach(function (h) {
+        trHead.appendChild(el("th", "", h));
+      });
+      thead.appendChild(trHead);
+      table.appendChild(thead);
+
+      const tbody = el("tbody");
+      list.slice().reverse().forEach(function (item) {
+        const tr = el("tr");
+        tr.appendChild(el("td", "", "#" + item.attempt));
+        tr.appendChild(el("td", "", item.date_ru));
+        tr.appendChild(el("td", "", item.name));
+        tr.appendChild(el("td", "", item.group));
+
+        const tdScen = el("td", "", item.scenario);
+        tdScen.style.fontWeight = "700";
+        tdScen.style.color = item.is_fail ? "#f43f5e" : "#f8fafc";
+        tr.appendChild(tdScen);
+
+        const tdDev = el("td", "", item.dev + "%");
+        tdDev.style.color = "#38bdf8";
+        tr.appendChild(tdDev);
+
+        const tdMem = el("td", "", item.mem + "%");
+        tdMem.style.color = "#f59e0b";
+        tr.appendChild(tdMem);
+
+        const tdUni = el("td", "", item.uni + "%");
+        tdUni.style.color = "#10b981";
+        tr.appendChild(tdUni);
+
+        const tdAvg = el("td", "", item.avg + "%");
+        tdAvg.style.fontWeight = "700";
+        tr.appendChild(tdAvg);
+
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      wrap.appendChild(table);
+    }
+
+    function renderStage() {
+      updateHUD();
+      const box = document.getElementById("stageBox");
+      box.innerHTML = "";
+
+      if (state.step >= STAGES.length) {
+        document.getElementById("stepBadge").textContent = "Итоговое досье • " + state.name + " (" + state.group + ")";
+        const finale = evaluateFinale();
+
+        const bdg = el("span", "badge", finale.isFail ? "Критический провал" : "Стратегический вердикт");
+        bdg.style.borderColor = finale.color;
+        bdg.style.color = finale.color;
+        box.appendChild(bdg);
+
+        const ttl = el("h2", "title", finale.title + " • Индекс: " + finale.avg + "%");
+        ttl.style.color = finale.color;
+        ttl.style.marginTop = "4px";
+        box.appendChild(ttl);
+
+        const fImg = el("img", "finale-img");
+        fImg.src = finale.img;
+        fImg.onerror = function () { fImg.onerror = null; fImg.src = finale.imgAlt; };
+        box.appendChild(fImg);
+
+        const cols = el("div", "dossier-grid");
+        const plusBox = el("div", "dossier-box");
+        const plusTag = el("strong", "", "+ Плюсы решения");
+        plusTag.style.color = "#10b981";
+        plusBox.appendChild(plusTag);
+        plusBox.appendChild(document.createTextNode(finale.plus));
+        cols.appendChild(plusBox);
+
+        const minusBox = el("div", "dossier-box");
+        const minusTag = el("strong", "", "- Минусы и риски");
+        minusTag.style.color = "#f43f5e";
+        minusBox.appendChild(minusTag);
+        minusBox.appendChild(document.createTextNode(finale.minus));
+        cols.appendChild(minusBox);
+        box.appendChild(cols);
+
+        const polBox = el("div", "dossier-box");
+        polBox.style.marginBottom = "8px";
+        const polTag = el("strong", "", "Влияние на политику и общество");
+        polTag.style.color = "#38bdf8";
+        polBox.appendChild(polTag);
+        polBox.appendChild(document.createTextNode(finale.politics));
+        box.appendChild(polBox);
+
+        const histBox = el("div", "dossier-box");
+        const histTag = el("strong", "", "Аналог из мировой истории");
+        histTag.style.color = "#f59e0b";
+        histBox.appendChild(histTag);
+        histBox.appendChild(document.createTextNode(finale.worldCase));
+        box.appendChild(histBox);
+
+        const nextRow = el("div");
+        nextRow.style.cssText = "display:flex;justify-content:flex-end;margin-top:10px;";
+        const restartBtn = el("button", "btn-main", "Пройти заново");
+        restartBtn.addEventListener("click", function () {
+          state.step = 0;
+          state.dev = 50;
+          state.mem = 50;
+          state.uni = 50;
+          state.answered = false;
+          state.picked = null;
+          state.choices = new Array();
+          renderStage();
+        });
+        nextRow.appendChild(restartBtn);
+        box.appendChild(nextRow);
+        return;
+      }
+
+      const current = STAGES.at(state.step);
+      document.getElementById("stepBadge").textContent = "Этап " + (state.step + 1) + " из " + STAGES.length + " • " + state.name + " (" + state.group + ")";
+
+      box.appendChild(el("span", "badge", current.badge));
+      const titleEl = el("h2", "title", current.title);
+      titleEl.style.marginTop = "4px";
+      box.appendChild(titleEl);
+      box.appendChild(el("p", "desc", current.desc));
+
+      const scene = el("div", "scene");
+
+      if (state.answered) {
+        const opt = current.options.at(state.picked);
+        if (opt.isReal) {
+          scene.appendChild(el("span", "tag-real", "Реальный проект Казани"));
+          const pic = el("img");
+          pic.src = current.img;
+          pic.onerror = function () { pic.onerror = null; pic.src = current.imgAlt; };
+          scene.appendChild(pic);
+        } else {
+          scene.appendChild(el("span", "tag-alt", "Альтернативный сценарий"));
+          scene.appendChild(buildAltScene(opt.altKind));
+        }
+      }
+
+      const curtain = el("div", state.answered ? "curtain open" : "curtain");
+      curtain.appendChild(el("span", "", "Объект № 0" + current.id + " под ширмой • Выберите проект"));
+      scene.appendChild(curtain);
+
+      const fxCanvas = el("canvas");
+      fxCanvas.id = "fxCanvas";
+      scene.appendChild(fxCanvas);
+      box.appendChild(scene);
+
+      const choicesWrap = el("div", "choices");
+      current.options.forEach(function (o, i) {
+        const btn = el("button", state.answered && state.picked === i ? "btn-choice active" : "btn-choice");
+        if (state.answered) btn.disabled = true;
+        btn.appendChild(el("b", "", o.label));
+        btn.appendChild(el("small", "", o.hint));
+        btn.addEventListener("click", function () {
+          state.dev = Math.max(0, Math.min(100, state.dev + o.dev));
+          state.mem = Math.max(0, Math.min(100, state.mem + o.mem));
+          state.uni = Math.max(0, Math.min(100, state.uni + o.uni));
+          state.answered = true;
+          state.picked = i;
+          state.choices.push({
+            stage: current.id,
+            choice: i + 1,
+            label: o.label,
+            is_real: o.isReal
+          });
+          renderStage();
+          playFX(document.getElementById("fxCanvas"));
+        });
+        choicesWrap.appendChild(btn);
+      });
+      box.appendChild(choicesWrap);
+
+      if (state.answered) {
+        const opt = current.options.at(state.picked);
+        const fact = el("div", "fact show");
+        if (!opt.isReal) fact.style.borderLeftColor = "#f59e0b";
+        const tag = el("strong", "", opt.isReal ? "АРХИТЕКТУРНЫЙ ФАКТ • " + opt.log : "ИТОГ РЕШЕНИЯ");
+        tag.style.cssText = "display:block;font-size:0.72rem;margin-bottom:2px;color:" + (opt.isReal ? "#10b981" : "#f59e0b");
+        fact.appendChild(tag);
+        fact.appendChild(document.createTextNode(opt.isReal ? current.realFact : opt.log));
+        box.appendChild(fact);
+
+        const nextRow = el("div");
+        nextRow.style.cssText = "display:flex;justify-content:flex-end;margin-top:10px;";
+        const nextBtn = el("button", "btn-main", state.step === STAGES.length - 1 ? "Открыть итог и досье →" : "Следующий объект →");
+        nextBtn.addEventListener("click", function () {
+          state.step += 1;
+          state.answered = false;
+          state.picked = null;
+          if (state.step === STAGES.length) {
+            const finale = evaluateFinale();
+            saveSession(finale);
+          }
+          renderStage();
+        });
+        nextRow.appendChild(nextBtn);
+        box.appendChild(nextRow);
+      }
+    }
+
+    document.getElementById("startBtn").addEventListener("click", function () {
+      const n = document.getElementById("userName").value.trim() || "Гость";
+      const g = document.getElementById("userGroup").value.trim() || "Без группы";
+      state = { name: n, group: g, step: 0, dev: 50, mem: 50, uni: 50, answered: false, picked: null, choices: new Array() };
+      document.getElementById("menuView").style.display = "none";
+      document.getElementById("gameView").style.display = "grid";
+document.getElementById("toMenuBtn").style.display = "inline-block";
+renderStage();
+});
+document.getElementById("toMenuBtn").addEventListener("click", function () {
+document.getElementById("menuView").style.display = "flex";
+document.getElementById("gameView").style.display = "none";
+document.getElementById("toMenuBtn").style.display = "none";
+document.getElementById("stepBadge").textContent = "Главное меню";
+});
+document.getElementById("exportJsonBtn").addEventListener("click", function () {
+const list = getHistory();
+if (!list.length) {
+alert("Нет завершённых сессий для экспорта.");
+return;
+}
+const blob = new Blob(new Array(JSON.stringify(list, null, 2)), { type: "application/json;charset=utf-8" });
+const url = URL.createObjectURL(blob);
+const a = document.createElement("a");
+a.href = url;
+a.download = "kazan_stats.json";
+a.click();
+URL.revokeObjectURL(url);
+});
+document.getElementById("exportCsvBtn").addEventListener("click", function () {
+const list = getHistory();
+if (!list.length) {
+alert("Нет завершённых сессий для экспорта.");
+return;
+}
+const header = "attempt,timestamp_iso,date_ru,name,group,scenario,is_fail,dev,mem,uni,avg";
+const rows = list.map(function (item) {
+return new Array(
+item.attempt,
+'"' + item.timestamp_iso + '"',
+'"' + item.date_ru + '"',
+'"' + String(item.name).replace(/"/g, '""') + '"',
+'"' + String(item.group).replace(/"/g, '""') + '"',
+'"' + String(item.scenario).replace(/"/g, '""') + '"',
+item.is_fail,
+item.dev,
+item.mem,
+item.uni,
+item.avg
+).join(",");
+});
+const csvContent = "\uFEFF" + header + "\n" + rows.join("\n");
+const blob = new Blob(new Array(csvContent), { type: "text/csv;charset=utf-8" });
+const url = URL.createObjectURL(blob);
+const a = document.createElement("a");
+a.href = url;
+a.download = "kazan_stats.csv";
+a.click();
+URL.revokeObjectURL(url);
+});
+const rCanvas = document.getElementById("radarCanvas");
+const rCtx = rCanvas.getContext("2d");
+function drawRadar(t) {
+vis.dev += (state.dev - vis.dev) * 0.08;
+vis.mem += (state.mem - vis.mem) * 0.08;
+vis.uni += (state.uni - vis.uni) * 0.08;
+const cx = 150;
+const cy = 162;
+const maxR = 96;
+const pulse = 1 + Math.sin(t * 0.003) * 0.025;
+rCtx.clearRect(0, 0, 300, 300);
+const angs = new Array(-Math.PI / 2, Math.PI / 6, (5 * Math.PI) / 6);
+new Array(0.33, 0.66, 1).forEach(function (lvl, idx) {
+rCtx.beginPath();
+angs.forEach(function (a, i) {
+const x = cx + Math.cos(a) * maxR * lvl;
+const y = cy + Math.sin(a) * maxR * lvl;
+if (i === 0) rCtx.moveTo(x, y);
+else rCtx.lineTo(x, y);
+});
+rCtx.closePath();
+rCtx.strokeStyle = idx === 2 ? "rgba(148,163,184,0.38)" : "rgba(148,163,184,0.16)";
+rCtx.lineWidth = idx === 2 ? 1.5 : 1;
+rCtx.stroke();
+});
+angs.forEach(function (a) {
+rCtx.beginPath();
+rCtx.moveTo(cx, cy);
+rCtx.lineTo(cx + Math.cos(a) * maxR, cy + Math.sin(a) * maxR);
+rCtx.strokeStyle = "rgba(148,163,184,0.22)";
+rCtx.lineWidth = 1;
+rCtx.stroke();
+});
+const vals = new Array(vis.dev / 100, vis.mem / 100, vis.uni / 100);
+const cols = new Array("#38bdf8", "#f59e0b", "#10b981");
+const pts = angs.map(function (a, i) {
+const r = Math.max(0.08, vals.at(i)) * maxR * pulse;
+return { x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r };
+});
+rCtx.beginPath();
+pts.forEach(function (p, i) {
+if (i === 0) rCtx.moveTo(p.x, p.y);
+else rCtx.lineTo(p.x, p.y);
+});
+rCtx.closePath();
+rCtx.fillStyle = "rgba(56,189,248,0.28)";
+rCtx.fill();
+rCtx.strokeStyle = "#7dd3fc";
+rCtx.lineWidth = 2.4;
+rCtx.stroke();
+pts.forEach(function (p, i) {
+rCtx.beginPath();
+rCtx.arc(p.x, p.y, 6, 0, Math.PI * 2);
+rCtx.fillStyle = cols.at(i);
+rCtx.fill();
+rCtx.strokeStyle = "#090d16";
+rCtx.lineWidth = 2;
+rCtx.stroke();
+});
+rCtx.font = "700 12px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+rCtx.textAlign = "center";
+rCtx.fillStyle = "#38bdf8";
+rCtx.fillText("Развитие • " + Math.round(vis.dev) + "%", cx, cy - maxR - 14);
+rCtx.fillStyle = "#f59e0b";
+rCtx.fillText("Память • " + Math.round(vis.mem) + "%", cx + 76, cy + 74);
+rCtx.fillStyle = "#10b981";
+rCtx.fillText("Единство • " + Math.round(vis.uni) + "%", cx - 76, cy + 74);
+requestAnimationFrame(drawRadar);
+}
+renderHistory();
+requestAnimationFrame(drawRadar);
+  </script>
+</body>
+</html>
