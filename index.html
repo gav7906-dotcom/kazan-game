@@ -505,6 +505,7 @@ worldCase: "Детройт середины XX века: ставка на уз�
 };
 }
     const STORAGE_KEY = "kazan_city_code_sessions_v3";
+    const GOOGLE_SHEET_URL = "ВАША_ССЫЛКА_НА_ВЕБ_ПРИЛОЖЕНИЕ";
 
     function getHistory() {
       try {
@@ -513,8 +514,6 @@ worldCase: "Детройт середины XX века: ставка на уз�
         return new Array();
       }
     }
-
-    const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbzpFLA_OKfJgEQJMww9FD44owShXVYS3QmYsbdQFv82rqvO7n3ZSGj6xH8751o57S5H/exec";
 
     function saveSession(finale) {
       const list = getHistory();
@@ -557,33 +556,13 @@ worldCase: "Детройт середины XX века: ставка на уз�
       }
     }
 
-
-      list.push({
-        attempt: list.length + 1,
-        timestamp_iso: now.toISOString(),
-        date_ru: readableDate,
-        name: state.name || "Гость",
-        group: state.group || "Без группы",
-        scenario: finale.title,
-        is_fail: finale.isFail,
-        dev: state.dev,
-        mem: state.mem,
-        uni: state.uni,
-        avg: Number(finale.avg),
-        choices: state.choices
-      });
-
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-      renderHistory();
-
-
     function renderHistory() {
       const wrap = document.getElementById("historyTable");
       wrap.innerHTML = "";
       const list = getHistory();
 
       if (!list.length) {
-        const empty = el("p", "", "Журнал пока пуст. Завершите 7 этапов, чтобы зафиксировать результаты для анализа в Python.");
+        const empty = el("p", "", "Журнал пока пуст. Завершите 7 этапов, чтобы зафиксировать результаты.");
         empty.style.cssText = "color:var(--muted);font-size:0.84rem;margin-top:8px;";
         wrap.appendChild(empty);
         return;
@@ -632,7 +611,6 @@ worldCase: "Детройт середины XX века: ставка на уз�
       table.appendChild(tbody);
       wrap.appendChild(table);
     }
-
     function renderStage() {
       updateHUD();
       const box = document.getElementById("stageBox");
@@ -799,78 +777,86 @@ worldCase: "Детройт середины XX века: ставка на уз�
       state = { name: n, group: g, step: 0, dev: 50, mem: 50, uni: 50, answered: false, picked: null, choices: new Array() };
       document.getElementById("menuView").style.display = "none";
       document.getElementById("gameView").style.display = "grid";
-document.getElementById("toMenuBtn").style.display = "inline-block";
-renderStage();
-});
-document.getElementById("toMenuBtn").addEventListener("click", function () {
-document.getElementById("menuView").style.display = "flex";
-document.getElementById("gameView").style.display = "none";
-document.getElementById("toMenuBtn").style.display = "none";
-document.getElementById("stepBadge").textContent = "Главное меню";
-});
-document.getElementById("exportJsonBtn").addEventListener("click", function () {
-const list = getHistory();
-if (!list.length) {
-alert("Нет завершённых сессий для экспорта.");
-return;
-}
-const blob = new Blob(new Array(JSON.stringify(list, null, 2)), { type: "application/json;charset=utf-8" });
-const url = URL.createObjectURL(blob);
-const a = document.createElement("a");
-a.href = url;
-a.download = "kazan_stats.json";
-a.click();
-URL.revokeObjectURL(url);
-});
-document.getElementById("exportCsvBtn").addEventListener("click", function () {
-const list = getHistory();
-if (!list.length) {
-alert("Нет завершённых сессий для экспорта.");
-return;
-}
-const header = "attempt,timestamp_iso,date_ru,name,group,scenario,is_fail,dev,mem,uni,avg";
-const rows = list.map(function (item) {
-return new Array(
-item.attempt,
-'"' + item.timestamp_iso + '"',
-'"' + item.date_ru + '"',
-'"' + String(item.name).replace(/"/g, '""') + '"',
-'"' + String(item.group).replace(/"/g, '""') + '"',
-'"' + String(item.scenario).replace(/"/g, '""') + '"',
-item.is_fail,
-item.dev,
-item.mem,
-item.uni,
-item.avg
-).join(",");
-});
-const csvContent = "\uFEFF" + header + "\n" + rows.join("\n");
-const blob = new Blob(new Array(csvContent), { type: "text/csv;charset=utf-8" });
-const url = URL.createObjectURL(blob);
-const a = document.createElement("a");
-a.href = url;
-a.download = "kazan_stats.csv";
-a.click();
-URL.revokeObjectURL(url);
-});
-const rCanvas = document.getElementById("radarCanvas");
-const rCtx = rCanvas.getContext("2d");
-function drawRadar(t) {
-vis.dev += (state.dev - vis.dev) * 0.08;
-vis.mem += (state.mem - vis.mem) * 0.08;
-vis.uni += (state.uni - vis.uni) * 0.08;
-const cx = 150;
-const cy = 162;
-const maxR = 96;
-const pulse = 1 + Math.sin(t * 0.003) * 0.025;
-rCtx.clearRect(0, 0, 300, 300);
-const angs = new Array(-Math.PI / 2, Math.PI / 6, (5 * Math.PI) / 6);
-new Array(0.33, 0.66, 1).forEach(function (lvl, idx) {
-rCtx.beginPath();
-angs.forEach(function (a, i) {
-const x = cx + Math.cos(a) * maxR * lvl;
-const y = cy + Math.sin(a) * maxR * lvl;
-if (i === 0) rCtx.moveTo(x, y);
+      document.getElementById("toMenuBtn").style.display = "inline-block";
+      renderStage();
+    });
+
+    document.getElementById("toMenuBtn").addEventListener("click", function () {
+      document.getElementById("menuView").style.display = "flex";
+      document.getElementById("gameView").style.display = "none";
+      document.getElementById("toMenuBtn").style.display = "none";
+      document.getElementById("stepBadge").textContent = "Главное меню";
+    });
+
+    document.getElementById("exportJsonBtn").addEventListener("click", function () {
+      const list = getHistory();
+      if (!list.length) {
+        alert("Нет завершённых сессий для экспорта.");
+        return;
+      }
+      const blob = new Blob(new Array(JSON.stringify(list, null, 2)), { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "kazan_stats.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("exportCsvBtn").addEventListener("click", function () {
+      const list = getHistory();
+      if (!list.length) {
+        alert("Нет завершённых сессий для экспорта.");
+        return;
+      }
+      const header = "attempt,timestamp_iso,date_ru,name,group,scenario,is_fail,dev,mem,uni,avg";
+      const rows = list.map(function (item) {
+        return new Array(
+          item.attempt,
+          '"' + item.timestamp_iso + '"',
+          '"' + item.date_ru + '"',
+          '"' + String(item.name).replace(/"/g, '""') + '"',
+          '"' + String(item.group).replace(/"/g, '""') + '"',
+          '"' + String(item.scenario).replace(/"/g, '""') + '"',
+          item.is_fail,
+          item.dev,
+          item.mem,
+          item.uni,
+          item.avg
+        ).join(",");
+      });
+      const csvContent = "\uFEFF" + header + "\n" + rows.join("\n");
+      const blob = new Blob(new Array(csvContent), { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "kazan_stats.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    const rCanvas = document.getElementById("radarCanvas");
+    const rCtx = rCanvas.getContext("2d");
+
+    function drawRadar(t) {
+      vis.dev += (state.dev - vis.dev) * 0.08;
+      vis.mem += (state.mem - vis.mem) * 0.08;
+      vis.uni += (state.uni - vis.uni) * 0.08;
+
+      const cx = 150;
+      const cy = 162;
+      const maxR = 96;
+      const pulse = 1 + Math.sin(t * 0.003) * 0.025;
+      rCtx.clearRect(0, 0, 300, 300);
+
+      const angs = new Array(-Math.PI / 2, Math.PI / 6, (5 * Math.PI) / 6);
+
+      new Array(0.33, 0.66, 1).forEach(function (lvl, idx) {
+        rCtx.beginPath();
+        angs.forEach(function (a, i) {
+          const x = cx + Math.cos(a) * maxR * lvl;
+          const y = cy + Math.sin(a) * maxR * lvl;
+          if (i === 0) rCtx.moveTo(x, y);
 else rCtx.lineTo(x, y);
 });
 rCtx.closePath();
