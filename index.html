@@ -514,6 +514,8 @@ worldCase: "Детройт середины XX века: ставка на уз�
       }
     }
 
+    const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbzpFLA_OKfJgEQJMww9FD44owShXVYS3QmYsbdQFv82rqvO7n3ZSGj6xH8751o57S5H/exec";
+
     function saveSession(finale) {
       const list = getHistory();
       const now = new Date();
@@ -524,6 +526,37 @@ worldCase: "Детройт середины XX века: ставка на уз�
         hour: "2-digit",
         minute: "2-digit"
       });
+
+      const sessionData = {
+        attempt: list.length + 1,
+        timestamp_iso: now.toISOString(),
+        date_ru: readableDate,
+        name: state.name || "Гость",
+        group: state.group || "Без группы",
+        scenario: finale.title,
+        is_fail: finale.isFail,
+        dev: state.dev,
+        mem: state.mem,
+        uni: state.uni,
+        unity: state.uni,
+        avg: Number(finale.avg),
+        choices: state.choices
+      };
+
+      list.push(sessionData);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      renderHistory();
+
+      if (GOOGLE_SHEET_URL.startsWith("http")) {
+        fetch(GOOGLE_SHEET_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(sessionData)
+        }).catch(function () {});
+      }
+    }
+
 
       list.push({
         attempt: list.length + 1,
@@ -542,7 +575,7 @@ worldCase: "Детройт середины XX века: ставка на уз�
 
       localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
       renderHistory();
-    }
+
 
     function renderHistory() {
       const wrap = document.getElementById("historyTable");
